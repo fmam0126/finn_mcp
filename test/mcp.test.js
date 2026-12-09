@@ -15,7 +15,7 @@ test("MCP stdio exposes schemas, validates input, and returns search counts", { 
   try {
     await client.connect(transport);
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 10);
+    assert.equal(tools.length, 12);
     const search = tools.find((tool) => tool.name === "search_finn_torget");
     assert.equal(search.inputSchema.properties.shipping.type, "boolean");
     assert.equal(search.inputSchema.properties.condition.type, "array");
