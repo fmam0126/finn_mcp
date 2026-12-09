@@ -1,3 +1,4 @@
+import { registerGodprisTools } from "./godpris.js";
 import { registerHolidayTools } from "./holiday.js";
 import { registerKlarnaTools } from "./klarna.js";
 import { registerMobilityTools } from "./mobility.js";
@@ -8,4 +9,5 @@ export function registerTools(target) {
   registerMobilityTools(target);
   registerHolidayTools(target);
   registerKlarnaTools(target);
+  registerGodprisTools(target);
 }

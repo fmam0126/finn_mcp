@@ -1,6 +1,6 @@
 # FINN.no MCP Server
 
-A Model Context Protocol (MCP) server for searching and browsing Norwegian marketplaces — FINN.no and Klarna Price Guide.
+A Model Context Protocol (MCP) server for searching and browsing Norwegian marketplaces — FINN.no, Klarna Price Guide and Godpris.
 
 ## Features
 
@@ -24,6 +24,10 @@ A Model Context Protocol (MCP) server for searching and browsing Norwegian marke
 - **Search** for new products across Norwegian retailers with lowest prices and price drop alerts
 - **Product details** with individual offers, stock status, shipping, delivery estimates, purchase links, and price trend data
 
+### Godpris (godpris.no)
+- **Search** for new products with brands, lowest prices, and paginated totals (32 per page)
+- **Product details** with retailer offers, stock status, business-only flags, purchase links, GTIN/MPN, and category
+
 ## Usage
 
 ### CLI
@@ -38,6 +42,8 @@ node src/cli.js search_finn_torget --query "harrington" --price_to 1500 --shippi
 node src/cli.js get_finn_torget_item --finn_code 343932826
 node src/cli.js search_finn_cars --fuel Elektrisk --price_to 300000
 node src/cli.js search_klarna --query "FiiO K11"
+node src/cli.js search_godpris --query "raspberry pi 5" --page 2
+node src/cli.js get_godpris_product --product 913897
 ```
 
 Parameter names match MCP inputs, including underscores. Repeat array flags, for example
@@ -104,6 +110,7 @@ Config file locations:
 - "Search for cabincruiser boats over 25 feet"
 - "Find holiday cabins in Lofoten"
 - "Compare prices for Raspberry Pi 4 on Klarna"
+- "Find the cheapest in-stock Raspberry Pi 5 on Godpris"
 - "Get details for FINN item 343932826"
 
 ## Search result counts
@@ -117,6 +124,7 @@ FINN searches (Torget, cars, boats, and B2B) return:
 
 Missing or invalid pagination metadata is `null`; it is never inferred from the returned list length.
 Klarna searches return `results_on_page` only, since the parsed payload provides no verified total.
+Godpris searches report `total_results` from the page's product count and derive `total_pages` from its fixed page size of 32.
 These fields apply to both the CLI and MCP. Consumers that previously used `total_results`
 as a page count should use `results_on_page` instead.
 
@@ -146,7 +154,17 @@ stock data is no longer treated as `false`.
 FINN marketplace searches and Klarna searches distinguish recognised empty results
 from missing or malformed search payloads. Unrecognised pages produce a tool error
 (MCP `isError`; CLI exit status 1 and diagnostics on stderr), rather than an empty
-success. Klarna product pages also require recognised product and offer data.
+success. Klarna product pages also require recognised product and offer data. Godpris searches and product
+pages follow the same rule.
+
+### Godpris offers
+
+`get_godpris_product` accepts a product URL (`https://godpris.no/produkt/913897`) or ID
+(`913897`, or `si_39815519` for single-shop items); other hosts are rejected. Each offer contains
+`merchant`, `name`, `url` (a Godpris click-out link), `price`, `stock_status` (`IN_STOCK`,
+`OUT_OF_STOCK`, `BACKORDER`, or `null`), the raw Norwegian `availability` text, and
+`business_only`. Godpris does not report shipping or delivery estimates, so those fields are absent.
+Out-of-stock offers are included and offers are sorted by item price.
 
 ## Development
 

@@ -102,7 +102,7 @@ test("CLI emits offer data as JSON and reports unrecognised pages only on stderr
   assert.equal(offers.length, 9);
   assert.equal(offers[0].stock_status, "OUT_OF_STOCK");
   assert.equal(offers[0].total_price.amount, 1258);
-  for (const command of [args, ["search_finn_torget"], ["search_klarna", "--query", "test"]]) {
+  for (const command of [args, ["search_finn_torget"], ["search_klarna", "--query", "test"], ["search_godpris", "--query", "test"], ["get_godpris_product", "--product", "913897"]]) {
     const failure = run(command, { status: 200, body: "<html>Verify you are human</html>" });
     assert.equal(failure.status, 1);
     assert.equal(failure.stdout, "");

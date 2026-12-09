@@ -109,6 +109,8 @@ test("shared tool handlers report parsing failures as errors", async (t) => {
   for (const name of [
     "search_klarna",
     "get_klarna_product",
+    "search_godpris",
+    "get_godpris_product",
     "search_finn_torget",
     "search_finn_cars",
     "search_finn_boats",
@@ -117,6 +119,7 @@ test("shared tool handlers report parsing failures as errors", async (t) => {
     const result = await tools.get(name)({
       query: "test",
       url: "https://www.klarna.com/no/shopping/test",
+      product: "913897",
       subvertical: "construction",
     });
     assert.equal(result.isError, true, name);
